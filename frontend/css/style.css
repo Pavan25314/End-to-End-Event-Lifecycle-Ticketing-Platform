@@ -139,6 +139,7 @@ nav {
   margin-bottom: 20px;
   background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
@@ -332,3 +333,52 @@ nav {
 
 .notification.success { background: var(--success); }
 .notification.error { background: var(--danger); }
+
+/* Dark Mode Variables & Overrides */
+body.dark-mode {
+  --bg-color: #121212;
+  --text-color: #e0e0e0;
+  --text-light: #a0a0a0;
+  --card-bg: rgba(30, 30, 30, 0.85);
+  --primary-color: #8c7ae6;
+  --primary-light: #9c88ff;
+}
+
+body.dark-mode nav {
+  background: rgba(18, 18, 18, 0.8);
+}
+
+body.dark-mode .form-control {
+  background: rgba(0, 0, 0, 0.4);
+  color: #fff;
+  border-color: #444;
+}
+
+body.dark-mode .glass {
+  border-color: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+body.dark-mode .sidebar {
+  border-right-color: rgba(255, 255, 255, 0.1);
+}
+
+body.dark-mode th,
+body.dark-mode td,
+body.dark-mode tr {
+  border-color: #444 !important;
+}
+
+.theme-toggle {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.theme-toggle:hover {
+  transform: scale(1.1);
+}

@@ -5,6 +5,45 @@ let currentUser = JSON.parse(localStorage.getItem('eventify_user')) || null;
 
 let isLoginMode = true;
 
+// Theme Toggle Logic
+function initTheme() {
+    const savedTheme = localStorage.getItem('eventify_theme') || 'light';
+    if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+    }
+    
+    window.addEventListener('DOMContentLoaded', () => {
+        if (!document.querySelector('.theme-toggle')) {
+            const btn = document.createElement('button');
+            btn.className = 'theme-toggle theme-toggle-fixed';
+            btn.onclick = toggleTheme;
+            btn.style.position = 'fixed';
+            btn.style.bottom = '20px';
+            btn.style.left = '20px';
+            btn.style.zIndex = '1000';
+            btn.style.background = 'var(--card-bg)';
+            btn.style.border = '1px solid var(--primary-color)';
+            btn.style.borderRadius = '50%';
+            btn.style.width = '45px';
+            btn.style.height = '45px';
+            btn.style.boxShadow = '0 5px 15px rgba(0,0,0,0.2)';
+            document.body.appendChild(btn);
+            updateThemeIcon();
+        }
+    });
+}
+function toggleTheme() {
+    const isDark = document.body.classList.toggle('dark-mode');
+    localStorage.setItem('eventify_theme', isDark ? 'dark' : 'light');
+    updateThemeIcon();
+}
+function updateThemeIcon() {
+    document.querySelectorAll('.theme-toggle').forEach(btn => {
+        btn.innerHTML = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+    });
+}
+initTheme();
+
 // Utility functions
 function showNotification(message, type = 'success') {
     const notif = document.getElementById('notification');
@@ -20,19 +59,24 @@ function showNotification(message, type = 'success') {
 function updateNav() {
     const navLinks = document.getElementById('nav-links');
     if (!navLinks) return;
+    updateThemeIcon();
+
+    let postEventLink = '';
+    if (currentUser && currentUser.role === 'Admin') {
+        postEventLink = `<a href="add-event.html" style="color: var(--primary-color); font-weight: 600;">+ Post Event</a>`;
+    }
 
     if (currentUser) {
         navLinks.innerHTML = `
-            <a href="index.html">Events</a>
-            <a href="add-event.html" style="color: var(--primary-color); font-weight: 600;">+ Post Event</a>
+            <a href="events.html">Events</a>
+            ${postEventLink}
             <a href="dashboard.html">Dashboard</a>
             <a href="#" onclick="logout()" class="btn btn-outline" style="padding: 5px 15px;">Logout</a>
         `;
     } else {
         navLinks.innerHTML = `
-            <a href="index.html">Events</a>
-            <a href="add-event.html" style="color: var(--primary-color); font-weight: 600;">+ Post Event</a>
-            <a href="login.html" id="login-btn" class="btn btn-outline" style="padding: 5px 15px;">Login</a>
+            <a href="events.html">Events</a>
+            <a href="index.html" id="login-btn" class="btn btn-outline" style="padding: 5px 15px;">Login</a>
         `;
     }
 }
@@ -157,7 +201,7 @@ let activeBooking = null;
 
 function bookEvent(eventId, title, price) {
     if (!currentUser) {
-        window.location.href = 'login.html';
+        window.location.href = 'index.html';
         return;
     }
     
@@ -243,12 +287,30 @@ function initDashboard() {
 
     document.getElementById('user-greeting').innerText = `Welcome, ${currentUser.name}`;
 
+    const stats = document.getElementById('dashboard-stats');
     if (currentUser.role === 'Admin') {
         document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'block');
         loadAdminEvents();
         loadAnalytics();
+        if (stats) {
+            stats.innerHTML = `
+                <div class="card glass">
+                    <h3 class="card-title">Admin Status</h3>
+                    <div class="card-price" style="color: var(--success)">Active</div>
+                </div>
+            `;
+        }
     } else {
         document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+        if (stats) {
+            stats.innerHTML = `
+                <div class="card glass">
+                    <h3 class="card-title">Customer Account</h3>
+                    <div class="card-price" style="color: var(--success)">Active</div>
+                    <p style="margin-top: 10px; font-size: 0.9rem; color: var(--text-light);">Welcome! You can book events and view your history.</p>
+                </div>
+            `;
+        }
     }
 
     loadMyBookings();

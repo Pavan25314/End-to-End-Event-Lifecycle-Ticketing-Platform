@@ -152,13 +152,17 @@ class MockAPIHandler(http.server.SimpleHTTPRequestHandler):
         elif endpoint == 'auth.php':
             action = urllib.parse.parse_qs(parsed.query).get('action', [''])[0]
             if action == 'login':
+                email = data.get('email', '')
+                is_admin = 'admin' in email.lower()
+                role = 'Admin' if is_admin else 'User'
+                msg = 'Login successful (Admin)' if is_admin else 'Login successful (Customer)'
                 self.send_json({
-                    "message": "Login successful (Admin permissions granted)", 
+                    "message": msg, 
                     "user": {
-                        "id": 1, 
-                        "name": data.get('email', 'Admin').split('@')[0], 
-                        "email": data.get('email'), 
-                        "role": "Admin"
+                        "id": 1 if is_admin else 2, 
+                        "name": email.split('@')[0] or 'User', 
+                        "email": email, 
+                        "role": role
                     }
                 })
             else:

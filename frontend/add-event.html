@@ -10,9 +10,9 @@
 <body>
 
     <nav style="padding: 15px 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;" class="container">
-        <a href="index.html" class="logo">🎟️ Eventify</a>
-        <div style="display: flex; gap: 20px; align-items: center;">
-            <a href="index.html" style="text-decoration: none; color: var(--text-color); font-weight: 500;">Browse Events</a>
+        <a href="events.html" class="logo">🎟️ Eventify</a>
+        <div class="nav-links" style="display: flex; gap: 20px; align-items: center;">
+            <a href="events.html" style="text-decoration: none; color: var(--text-color); font-weight: 500;">Browse Events</a>
             <a href="dashboard.html" style="text-decoration: none; color: var(--text-color); font-weight: 500;">Dashboard</a>
         </div>
     </nav>
@@ -65,6 +65,11 @@
 
     <script src="js/app.js"></script>
     <script>
+        // Protect page from non-admins
+        if (!currentUser || currentUser.role !== 'Admin') {
+            window.location.href = 'events.html';
+        }
+
         document.getElementById('public-event-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             
@@ -88,11 +93,10 @@
                 if (data.error) throw new Error(data.error);
                 
                 showNotification('Event successfully added to the listings!', 'success');
-                
-                // Give user a moment to see the success message
-                setTimeout(() => {
-                    window.location.href = 'index.html';
-                }, 1500);
+                                showNotification('Event saved successfully');
+                    setTimeout(() => {
+                        window.location.href = 'events.html';
+                    }, 1000);
             } catch (err) {
                 showNotification(err.message, 'error');
             }
